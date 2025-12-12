@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Arguments -->
+  <arg name="use_sim_time" default="true" />
+  <arg name="bag_file" default="$(env HOME)/edge_detection_data/withoutpointcloud.bag" />
+  <arg name="play_bag" default="true" />
+  <arg name="gripper_name" default="robotiq2f_140" />
+  <arg name="target_frame" default="base_link" />
+  <arg name="use_pointcloud_bag" default="false" />
+  <arg name="start_rviz" default="true" />
+  <arg name="dentist_camera" default="false" />
+
+  <!-- Set use_sim_time parameter -->
+  <param name="/use_sim_time" value="$(arg use_sim_time)" />
+
+  <!-- Robot URDF - Load robot description -->
+  <arg name="model" default="$(find mira_picker)/urdf/mira_picker_$(arg gripper_name).urdf.xacro"/>
+  <param name="robot_description" command="$(find xacro)/xacro $(arg model) dentist_camera:=$(arg dentist_camera)" />
+
+  <!-- Gripper joint state publisher - publishes ONLY gripper joints (not arm joints) -->
+  <!-- This avoids conflict with bag file TF transforms for the arm -->
+  <node name="gripper_joint_publisher" pkg="edge_detection" type="gripper_joint_publisher.py" output="screen" />
+
+  <!-- Robot state publisher - publishes TF transforms for robot links -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" output="screen">
+    <param name="publish_frequency" value="50.0"/>
+  </node>
+
+  <!-- Static transform publisher for camera to base_link -->
+  <node pkg="tf2_ros" type="static_transform_publisher" name="camera_to_base"
+        args="0.5 0 0.5 0 0 0 base_link camera_link" />
+
+  <!-- Edge detection namespace -->
+  <group ns="edge_detection">
+    <!-- Depth to PointCloud node -->
+    <node name="depth_to_pointcloud" pkg="edge_detection" type="depth_to_pointcloud" output="screen">
+      <param name="algorithm" value="roi_based" />  <!-- Options: roi_based (primary), canny, sobel, laplacian, hough_lines -->
+      <param name="canny_low" value="50.0" />
+      <param name="canny_high" value="150.0" />
+      <param name="blur_kernel_size" value="5" />
+      <param name="gaussian_sigma" value="1.4" />
+      <param name="queue_size" value="5" />
+      <param name="min_depth" value="0.1" />
+      <param name="max_depth" value="10.0" />
+      
+      <!-- Topic remapping -->
+      <remap from="/camera/color/image_raw" to="/camera/color/image_raw" />
+      <remap from="/camera/depth/image_rect_raw" to="/camera/depth/image_rect_raw" />
+      <remap from="/camera/color/camera_info" to="/camera/color/camera_info" />
+    </node>
+
+    <!-- Edge visualization node -->
+    <node name="edge_visualization" pkg="edge_detection" type="edge_visualization" output="screen">
+      <param name="target_frame" value="$(arg target_frame)" />
+      <param name="marker_scale" value="0.0025" />
+      <param name="marker_lifetime" value="0.1" />
+      <param name="use_color" value="false" />
+      
+      <!-- Subscribe to edge_points from depth_to_pointcloud -->
+      <remap from="/edge_detection/edge_points" to="/edge_detection/edge_points" />
+    </node>
+
+    <!-- Edge detection service server (optional) -->
+    <node name="edge_detection_server" pkg="edge_detection" type="edge_detection_server" output="screen">
+      <param name="canny_low" value="50.0" />
+      <param name="canny_high" value="150.0" />
+      <param name="blur_kernel_size" value="5" />
+      <param name="gaussian_sigma" value="1.4" />
+    </node>
+  </group>
+
+  <!-- RViz visualization with robot model -->
+  <node if="$(arg start_rviz)" name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find edge_detection)/rviz/robot_visualization.rviz"
+        output="screen" />
+
+  <!-- Play bag file -->
+  <node if="$(arg play_bag)" name="rosbag_play" pkg="rosbag" type="play" 
+        args="--clock --loop $(arg bag_file)" 
+        output="screen" />
+
+</launch>
+

@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="mira">
+  
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="dentist_camera" default="false"/>
+  
+  <!-- Include the main MIRA robot description -->
+  <xacro:include filename="$(find mira_description)/urdf/mira_macro.xacro" />
+  <xacro:mira_robot prefix="$(arg prefix)" parameter_file_name="mira_nominal"/>
+  
+  <!-- Override material colors to make robot grey/silver instead of blue -->
+  <material name="robot_grey">
+    <color rgba="0.7 0.7 0.7 1.0"/>
+  </material>
+  
+  <material name="robot_silver">
+    <color rgba="0.8 0.8 0.85 1.0"/>
+  </material>
+  
+  <!-- Simple gripper placeholder (no complex gripper model) -->
+  <link name="$(arg prefix)gripper_base">
+    <visual>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.08 0.06 0.1"/>
+      </geometry>
+      <material name="robot_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.08 0.06 0.1"/>
+      </geometry>
+    </collision>
+  </link>
+  
+  <joint name="$(arg prefix)gripper_joint" type="fixed">
+    <origin xyz="0 0 0.02" rpy="0 0 -1.57"/>
+    <parent link="$(arg prefix)ee_link"/>
+    <child link="$(arg prefix)gripper_base"/>
+  </joint>
+  
+  <!-- Left finger -->
+  <link name="$(arg prefix)left_finger">
+    <visual>
+      <origin xyz="0 0.02 0.08" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.02 0.01 0.08"/>
+      </geometry>
+      <material name="robot_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0.02 0.08" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.02 0.01 0.08"/>
+      </geometry>
+    </collision>
+  </link>
+  
+  <joint name="$(arg prefix)left_finger_joint" type="fixed">
+    <origin xyz="0.03 0 0.05" rpy="0 0 0"/>
+    <parent link="$(arg prefix)gripper_base"/>
+    <child link="$(arg prefix)left_finger"/>
+  </joint>
+  
+  <!-- Right finger -->
+  <link name="$(arg prefix)right_finger">
+    <visual>
+      <origin xyz="0 -0.02 0.08" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.02 0.01 0.08"/>
+      </geometry>
+      <material name="robot_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.02 0.08" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.02 0.01 0.08"/>
+      </geometry>
+    </collision>
+  </link>
+  
+  <joint name="$(arg prefix)right_finger_joint" type="fixed">
+    <origin xyz="0.03 0 0.05" rpy="0 0 0"/>
+    <parent link="$(arg prefix)gripper_base"/>
+    <child link="$(arg prefix)right_finger"/>
+  </joint>
+  
+  <!-- TCP (Tool Center Point) -->
+  <link name="$(arg prefix)tcp"/>
+  
+  <joint name="$(arg prefix)tcp_joint" type="fixed">
+    <origin xyz="0.03 0 0.15" rpy="0 0 0"/>
+    <parent link="$(arg prefix)gripper_base"/>
+    <child link="$(arg prefix)tcp"/>
+  </joint>
+  
+</robot>
+

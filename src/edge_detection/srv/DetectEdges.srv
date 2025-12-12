@@ -1,0 +1,64 @@
+# Edge Detection Service Definition
+#
+# This service performs edge detection on an input image using various algorithms.
+# It returns the binary edge image, a visualization, and the 2D coordinates of all edge pixels.
+#
+# Usage Example:
+#   rosservice call /detect_edges "input_image: <image_msg>, algorithm: 'canny', canny_low: 50.0, canny_high: 150.0"
+
+# ========== REQUEST ==========
+
+# Input image for edge detection (can be grayscale or color)
+# Color images are automatically converted to grayscale (except for ROI_BASED algorithm)
+sensor_msgs/Image input_image
+
+# Algorithm to use for edge detection
+# Supported values: "canny", "sobel", "laplacian", "hough_lines", "roi_based"
+# - "canny": Multi-stage edge detection with hysteresis (recommended for general use)
+# - "sobel": Gradient-based edge detection (sensitive to noise)
+# - "laplacian": Second derivative edge detection (sensitive to noise)
+# - "hough_lines": Straight line detection using Hough transform
+# - "roi_based": ArUco marker-based ROI detection (best for checkerboard with markers)
+# Default: "canny" if empty string provided
+string algorithm
+
+# Lower threshold for Canny edge detection (0-255)
+# Only used when algorithm is "canny" or "roi_based"
+# Set to 0 to use server default (typically 50.0)
+float32 canny_low
+
+# Upper threshold for Canny edge detection (0-255)
+# Only used when algorithm is "canny" or "roi_based"
+# Recommended: canny_high = 2 * canny_low to 3 * canny_low
+# Set to 0 to use server default (typically 150.0)
+float32 canny_high
+
+---
+
+# ========== RESPONSE ==========
+
+# Binary edge image (single channel, CV_8UC1)
+# Pixel values: 0 (no edge) or 255 (edge)
+# Same dimensions as input_image
+sensor_msgs/Image edges_image
+
+# Visualization image with green edges overlaid on original image (BGR color)
+# Useful for visual inspection and debugging
+# Same dimensions as input_image
+sensor_msgs/Image visualization_image
+
+# 2D pixel coordinates of all detected edge pixels
+# Each Point contains: x (column/u), y (row/v), z (always 0 for 2D)
+# Can be used for further processing or 3D projection with depth data
+geometry_msgs/Point[] edge_pixels
+
+# Success flag indicating whether edge detection completed successfully
+# true: Detection succeeded, results are valid
+# false: Detection failed, check message field for error details
+bool success
+
+# Status or error message
+# On success: "Edge detection successful"
+# On failure: Detailed error description (e.g., "Failed to convert image: ...")
+string message
+

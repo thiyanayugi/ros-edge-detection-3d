@@ -1,0 +1,30 @@
+# Edge Detector Configuration Parameters
+
+# Canny edge detection parameters
+canny_low: 50.0          # Lower threshold for Canny edge detection
+canny_high: 150.0        # Upper threshold for Canny edge detection
+
+# Preprocessing parameters
+blur_kernel_size: 5      # Gaussian blur kernel size (must be odd)
+gaussian_sigma: 1.4      # Gaussian blur sigma
+
+# Message synchronization
+queue_size: 5            # Queue size for message filters (optimized for 15Hz)
+
+# Depth filtering
+min_depth: 0.1           # Minimum valid depth in meters
+max_depth: 10.0          # Maximum valid depth in meters
+
+# Visualization parameters
+target_frame: "base_link"  # Target frame for visualization
+marker_scale: 0.005        # Marker size in meters (5mm)
+marker_lifetime: 0.2       # Marker lifetime in seconds
+use_color: false           # Use RGB colors from point cloud (false = green)
+
+# Hough Line Transform parameters (optional)
+hough_rho: 1.0                # Distance resolution in pixels
+hough_theta: 0.017453         # Angle resolution in radians (1 degree)
+hough_threshold: 50           # Minimum number of intersections
+hough_min_line_length: 50.0   # Minimum line length in pixels
+hough_max_line_gap: 10.0      # Maximum gap between line segments in pixels
+

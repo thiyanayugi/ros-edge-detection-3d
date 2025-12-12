@@ -1,0 +1,27 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+  - Class: rviz/Views
+    Name: Views
+Visualization Manager:
+  Displays:
+    - Class: rviz/Image
+      Enabled: true
+      Image Topic: /camera/color/image_raw
+      Name: Input Image
+    - Class: rviz/Image
+      Enabled: true
+      Image Topic: /depth_to_pointcloud/edges
+      Name: Edge Detection
+    - Class: rviz/Image
+      Enabled: true
+      Image Topic: /depth_to_pointcloud/visualization
+      Name: Visualization
+    - Class: rviz/PointCloud2
+      Enabled: true
+      Name: Edge Points 3D
+      Topic: /depth_to_pointcloud/edge_points
+      Color: 0; 255; 0
+      Size (m): 0.01
+  Global Options:
+    Fixed Frame: camera_color_optical_frame

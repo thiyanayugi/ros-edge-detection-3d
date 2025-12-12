@@ -1,0 +1,40 @@
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# ROS Build artifacts
+build/
+devel/
+install/
+.catkin_workspace
+*.pyc
+__pycache__/
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Compiled Object files
+*.o
+*.so
+*.a
+
+# Bag files (too large for git)
+*.bag
+
+# Results and outputs (exclude generated files, but allow demo video)
+results/
+output/
+*.avi
+*.dae
+
+# Allow demo video
+!src/Robot_ROS_Rviz.mp4
+
+# Internal documentation (not for public repo)
+TRANSFORMATION_SUMMARY.md

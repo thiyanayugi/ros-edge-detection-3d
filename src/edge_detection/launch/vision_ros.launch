@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- 
+    Vision_ROS Launch File (Level 2)
+    
+    This launch file demonstrates Implementation Level 2:
+    - Edge detection from ROS bag image topics
+    - 2D-to-3D conversion using depth data
+    - RViz visualization of edges and 3D points
+    
+    Usage:
+      Terminal 1: roslaunch edge_detection vision_ros.launch
+      Terminal 2: rosbag play --clock -l edge_detection_data/withpointcloud.bag
+  -->
+
+  <!-- Edge Detection Parameters -->
+  <param name="algorithm" value="roi_based" />  <!-- Options: roi_based, canny, sobel, laplacian, hough_lines -->
+  
+  <!-- ROI-based algorithm parameters -->
+  <param name="roi_expansion" value="50" />
+  <param name="roi_algorithm" value="canny" />  <!-- Inner algorithm: canny, sobel, laplacian, hough_lines -->
+  <param name="roi_exclusion_margin" value="3" />
+  
+  <!-- Canny parameters -->
+  <param name="canny_low_threshold" value="50.0" />
+  <param name="canny_high_threshold" value="150.0" />
+  
+  <!-- Sobel parameters -->
+  <param name="sobel_kernel_size" value="3" />
+  <param name="sobel_threshold" value="100.0" />
+  
+  <!-- Edge Detection and 3D Conversion Node -->
+  <node name="depth_to_pointcloud" pkg="edge_detection" type="depth_to_pointcloud" output="screen">
+    <remap from="/camera/color/image_raw" to="/camera/color/image_raw"/>
+    <remap from="/camera/aligned_depth_to_color/image_raw" to="/camera/aligned_depth_to_color/image_raw"/>
+    <remap from="/camera/color/camera_info" to="/camera/color/camera_info"/>
+  </node>
+
+  <!-- Edge Detection Service Server -->
+  <node name="edge_detection_server" pkg="edge_detection" type="edge_detection_server" output="screen"/>
+
+  <!-- RViz Visualization -->
+  <node name="rviz" pkg="rviz" type="rviz" args="-d $(find edge_detection)/rviz/visualization.rviz" required="false"/>
+
+  <!-- Info -->
+  <node name="info_printer" pkg="rostopic" type="rostopic" args="echo /edge_detection_info" output="screen" required="false"/>
+
+</launch>
+

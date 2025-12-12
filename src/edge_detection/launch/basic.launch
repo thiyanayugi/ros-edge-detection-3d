@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- 
+    Basic Launch File (Level 1)
+    
+    This launch file demonstrates Implementation Level 1:
+    - Standalone edge detection on static images
+    
+    Note: This is primarily for testing. For actual Level 1 usage,
+    use the command line tool directly:
+    
+    rosrun edge_detection edge_detector_basic <input> <output> [algorithm]
+    
+    Example:
+    rosrun edge_detection edge_detector_basic \
+        src/edge_detection/data/Image_1.png \
+        /tmp/output.png \
+        roi_based
+  -->
+
+  <!-- Edge Detection Service Server (for batch processing via service) -->
+  <node name="edge_detection_server" pkg="edge_detection" type="edge_detection_server" output="screen">
+    <!-- Algorithm configuration -->
+    <param name="algorithm" value="roi_based" />
+    <param name="roi_expansion" value="50" />
+    <param name="roi_algorithm" value="canny" />
+    <param name="roi_exclusion_margin" value="3" />
+    <param name="canny_low_threshold" value="50.0" />
+    <param name="canny_high_threshold" value="150.0" />
+  </node>
+
+  <node name="info" pkg="rostopic" type="rostopic" args="list" output="screen" required="false"/>
+
+  <!-- Instructions -->
+  <node name="instructions" pkg="rostopic" type="rostopic" args="echo /rosout" output="screen" required="false">
+    <param name="message" value="
+    ========================================
+    Level 1: Basic Edge Detection
+    ========================================
+    
+    Service server is running. You can now:
+    
+    1. Use the command line tool:
+       rosrun edge_detection edge_detector_basic input.png output.png roi_based
+    
+    2. Use the service client for batch processing:
+       rosrun edge_detection edge_detection_client src/edge_detection/data/
+    
+    3. Call the service directly:
+       rosservice call /detect_edges 'image_path: /path/to/image.png'
+    
+    Available algorithms: roi_based, canny, sobel, laplacian, hough_lines
+    ========================================
+    "/>
+  </node>
+
+</launch>
+

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Test launch file for bag with point cloud data -->
+  
+  <arg name="bag_file" default="$(env HOME)/edge_detection_data/withpointcloud.bag" />
+  <arg name="play_bag" default="true" />
+  <arg name="start_rviz" default="true" />
+
+  <!-- Include main launch file -->
+  <include file="$(find edge_detection)/launch/robot_ros_complete.launch">
+    <arg name="use_sim_time" value="true" />
+    <arg name="bag_file" value="$(arg bag_file)" />
+    <arg name="play_bag" value="$(arg play_bag)" />
+    <arg name="gripper_name" value="robotiq2f_140" />
+    <arg name="target_frame" value="base_link" />
+    <arg name="use_pointcloud_bag" value="true" />
+    <arg name="start_rviz" value="$(arg start_rviz)" />
+  </include>
+
+</launch>
+
